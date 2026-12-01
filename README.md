@@ -1,4 +1,4 @@
-# peata-prototype
+# Peata
 
 ## Semester 1 Prototype
 
