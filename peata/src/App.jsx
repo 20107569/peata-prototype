@@ -36,17 +36,19 @@ function handleSubmit(event) {
 }
 
   return (
-    <main>
+    <main className="pets-page">
       <h1>My Pets</h1>
 
-      {pets.map((pet) => (
-        <PetCard
-          key={pet.id}
-          name={pet.name}
-          breed={pet.breed}
-          weight={pet.weight}
-        />
-      ))}
+      <div className="pet-grid">
+        {pets.map((pet) => (
+          <PetCard
+            key={pet.id}
+            name={pet.name}
+            breed={pet.breed}
+            weight={pet.weight}
+          />
+        ))}
+      </div>
 
       <AddPetForm form={form} onChange={handleChange} onSubmit={handleSubmit} />
     </main>
