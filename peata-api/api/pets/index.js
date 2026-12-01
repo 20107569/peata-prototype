@@ -1,14 +1,21 @@
-import { randomUUID } from 'node:crypto';
+
 import express from 'express';
-import { pets } from './petsData.js';
+import Pet from './petModel.js';
+
 
 const router = express.Router();
 
-router.get('/', (req, res) => {
-  res.json(pets);
+router.get('/', async (req, res) => {
+  try {
+    const pets = await Pet.find();
+    res.json(pets);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Could not load pets.' });
+  }
 });
 
-router.post('/', (req, res) => {
+router.post('/', async (req, res) => {
   const { name, breed, weight } = req.body ?? {};
 
   if (
@@ -21,15 +28,13 @@ router.post('/', (req, res) => {
     });
   }
 
-  const pet = {
-    id: randomUUID(),
-    name: name.trim(),
-    breed: breed.trim(),
-    weight,
-  };
-
-  pets.push(pet);
-  res.status(201).json(pet);
-});
+  try {
+    const pet = await Pet.create({ name, breed, weight });
+    res.status(201).json(pet);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Could not save the pet.'});
+  }
+  });
 
 export default router;
