@@ -1,7 +1,7 @@
-export default function AddPetForm({ form, onChange, onSubmit }) {
+export default function AddPetForm({ form, onChange, onSubmit, editing }) {
   return (
     <form onSubmit={onSubmit}>
-      <h2>Add a pet</h2>
+      <h2>{editing ? 'Edit pet' : 'Add a pet'}</h2>
 
       <p>
         <label>
@@ -30,7 +30,7 @@ export default function AddPetForm({ form, onChange, onSubmit }) {
         </label>
       </p>
 
-      <button type="submit">Add Pet</button>
+      <button type="submit">{editing ? 'Save Changes' : 'Add Pet'}</button>
     </form>
   )
 }

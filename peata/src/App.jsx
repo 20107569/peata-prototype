@@ -10,6 +10,8 @@ export default function App() {
 
   const [form, setForm] = useState({ name: '', breed: '', weight: '' })
 
+  const [editingId, setEditingId] = useState(null)
+
   const [loading, setLoading] = useState(true);
   
   const [error, setError] = useState('');
@@ -40,6 +42,43 @@ function handleChange(event) {
   setForm((currentForm) => ({ ...currentForm, [name]: value }))
 }
 
+function handleEdit(pet) {
+  setEditingId(pet._id)
+  setForm({
+    name: pet.name,
+    breed: pet.breed,
+    weight: String(pet.weight),
+  })
+}
+
+async function handleDelete(pet) {
+  const confirmed = window.confirm(`Delete ${pet.name}?`)
+  if (!confirmed) return
+
+  setError('')
+
+  try {
+    const response = await fetch(`${petsUrl}/${pet._id}`, {
+      method: 'DELETE',
+    })
+
+    if (!response.ok) {
+      throw new Error('Could not delete the pet.')
+    }
+
+    setPets((currentPets) =>
+      currentPets.filter((item) => item._id !== pet._id)
+    )
+
+    if (editingId === pet._id) {
+      setEditingId(null)
+      setForm({ name: '', breed: '', weight: '' })
+    }
+  } catch {
+    setError('Could not delete the pet. Refresh the list and try again.')
+  }
+}
+
 async function handleSubmit(event) {
   event.preventDefault()
 
@@ -54,8 +93,10 @@ async function handleSubmit(event) {
   setError('')
 
   try {
-    const response = await fetch(petsUrl, {
-      method: 'POST',
+    const url = editingId ? `${petsUrl}/${editingId}` : petsUrl
+
+    const response = await fetch(url, {
+      method: editingId ? 'PUT' : 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         name,
@@ -69,7 +110,16 @@ async function handleSubmit(event) {
       }
 
       const savedPet = await response.json()
-      setPets((currentPets) => [...currentPets, savedPet])
+
+      if (editingId) {
+        setPets((currentPets) => 
+          currentPets.map((pet) => pet._id === editingId ? savedPet : pet)
+        )
+      } else {
+        setPets((currentPets) => [...currentPets, savedPet])
+      }
+      
+      setEditingId(null)
       setForm({ name: '', breed: '', weight: '' })
     } catch {
       setError('Could not save the pet. Check your details and try again.')
@@ -90,12 +140,19 @@ async function handleSubmit(event) {
             name={pet.name}
             breed={pet.breed}
             weight={pet.weight}
+            onEdit={() => handleEdit(pet)}
+            onDelete={() => handleDelete(pet)}
           />
         ))}
       </div>
       
       {!loading && (
-        <AddPetForm form={form} onChange={handleChange} onSubmit={handleSubmit} />
+        <AddPetForm 
+          form={form} 
+          onChange={handleChange} 
+          onSubmit={handleSubmit}
+          editing={editingId !== null}
+          />
       )}
     </main>
   )
