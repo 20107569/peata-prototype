@@ -74,4 +74,25 @@ router.post('/', async (req, res) => {
   }
 });
 
+router.delete('/:id', async (req, res) => {
+  const { id } = req.params;
+
+  if (!mongoose.isObjectIdOrHexString(id)) {
+    return res.status(400).json({ message: 'Invalid pet ID.' });
+  }
+
+  try {
+    const pet = await Pet.findByIdAndDelete(id);
+
+    if (!pet) {
+      return res.status(404).json({ message: 'Pet not found.' });
+    }
+
+    res.status(204).end();
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Could not delete the pet.' });
+  }
+});
+
 export default router;

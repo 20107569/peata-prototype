@@ -51,6 +51,34 @@ function handleEdit(pet) {
   })
 }
 
+async function handleDelete(pet) {
+  const confirmed = window.confirm(`Delete ${pet.name}?`)
+  if (!confirmed) return
+
+  setError('')
+
+  try {
+    const response = await fetch(`${petsUrl}/${pet._id}`, {
+      method: 'DELETE',
+    })
+
+    if (!response.ok) {
+      throw new Error('Could not delete the pet.')
+    }
+
+    setPets((currentPets) =>
+      currentPets.filter((item) => item._id !== pet._id)
+    )
+
+    if (editingId === pet._id) {
+      setEditingId(null)
+      setForm({ name: '', breed: '', weight: '' })
+    }
+  } catch {
+    setError('Could not delete the pet. Refresh the list and try again.')
+  }
+}
+
 async function handleSubmit(event) {
   event.preventDefault()
 
@@ -113,6 +141,7 @@ async function handleSubmit(event) {
             breed={pet.breed}
             weight={pet.weight}
             onEdit={() => handleEdit(pet)}
+            onDelete={() => handleDelete(pet)}
           />
         ))}
       </div>
